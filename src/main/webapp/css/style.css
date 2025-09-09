@@ -1,5 +1,6 @@
 @charset "UTF-8";
 
+
 :root{
   --bg: #f7f8fb;
   --surface: #ffffff;
@@ -34,7 +35,6 @@ body{
   line-height: 1.6;
 }
 
-/* --- コンテナ/レイアウト --- */
 .container{
   max-width: 1080px;
   margin: 24px auto;
@@ -62,7 +62,6 @@ body{
   box-shadow: 0 6px 18px rgba(59,130,246,.25);
 }
 
-/* --- カード --- */
 .card{
   background: var(--surface);
   border: 1px solid var(--border);
@@ -71,7 +70,6 @@ body{
   padding: 16px;
 }
 
-/* --- リンク/ボタン --- */
 a{ color: var(--primary-600); text-decoration: none; }
 a:hover{ text-decoration: underline; }
 
@@ -103,7 +101,6 @@ a:hover{ text-decoration: underline; }
 }
 .link-btn:hover{ background: #e5e7ff; text-decoration: none; }
 
-/* --- フォーム --- */
 .form-row{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .field{ display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
 label{ font-size: .9rem; color: var(--muted); }
@@ -124,7 +121,6 @@ input:focus, select:focus{
   box-shadow: 0 0 0 4px rgba(59,130,246,.14);
 }
 
-/* --- テーブル --- */
 .table-wrap{ overflow: auto; border-radius: var(--radius); border: 1px solid var(--border); }
 table{
   width: 100%; border-collapse: collapse; background: var(--surface);
@@ -139,7 +135,6 @@ thead th{
 tbody tr:nth-child(odd){ background: var(--table-stripe); }
 tbody tr:hover{ background: #eef2ff; }
 
-/* --- メッセージ/アラート --- */
 .alert{
   padding: 10px 12px; border-radius: 10px; font-weight: 600;
   border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
@@ -147,14 +142,12 @@ tbody tr:hover{ background: #eef2ff; }
 .alert-error{ border-color: #fecaca; background: #fff1f2; color: #991b1b; }
 .alert-success{ border-color: #bbf7d0; background: #f0fdf4; color: #065f46; }
 
-/* --- ユーティリティ --- */
 .flex{ display:flex; gap:12px; align-items:center; }
 .space-between{ justify-content: space-between; }
 .mt-8{ margin-top: 8px; } .mt-16{ margin-top: 16px; } .mt-24{ margin-top: 24px; }
 .mb-8{ margin-bottom: 8px; } .mb-16{ margin-bottom: 16px; }
 .gap-8{ gap: 8px; } .gap-12{ gap: 12px; } .gap-16{ gap: 16px; }
 
-/* --- レスポンシブ --- */
 @media (max-width: 720px){
   .header{ flex-direction: column; align-items: flex-start; gap: 8px; }
   .btn{ width: 100%; }
@@ -180,9 +173,8 @@ tbody tr:hover{ background: #eef2ff; }
   tbody tr:hover{ background: rgba(147,197,253,.08); }
 }
 
-/* ===== ボタン差別化用の追加クラス ===== */
 
-/* プロフィール：落ち着いたグレー＋丸 pill 形 */
+
 .btn-secondary {
   background: #e5e7eb;
   color: #111827;
@@ -192,7 +184,6 @@ tbody tr:hover{ background: #eef2ff; }
 .btn-secondary:hover { background: #d1d5db; }
 .btn-pill { border-radius: 9999px; }
 
-/* ユーザー管理：プライマリ（青）＋アイコン並び */
 .btn-primary {
   background: var(--primary);
   color: #fff;
@@ -201,7 +192,6 @@ tbody tr:hover{ background: #eef2ff; }
 .btn-primary:hover { background: var(--primary-600); }
 .btn-icon { display: inline-flex; align-items: center; gap: 6px; }
 
-/* 従業員メニュー：成功色のアウトライン（緑） */
 .btn-success-outline {
   background: transparent;
   color: var(--success);
@@ -212,7 +202,20 @@ tbody tr:hover{ background: #eef2ff; }
   background: rgba(16,185,129,.08);
 }
 
-/* ログアウト：存在感のある幅広ボタン（赤） */
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { filter: brightness(.95); }
 .btn-wide { padding-left: 24px; padding-right: 24px; }
+
+.badge {
+  display: inline-block;
+  padding: 0.25em 0.6em;
+  font-size: 0.85em;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  line-height: 1;
+}
+
+.badge-working { background: #22c55e !important; color: #fff !important; } /* 緑 */
+.badge-break   { background: #fde047 !important; color: #111 !important; } /* 黄 */
+.badge-pto     { background: #60a5fa !important; color: #fff !important; } /* 青 */
+.badge-off     { background: #9ca3af !important; color: #fff !important; } /* 灰 */

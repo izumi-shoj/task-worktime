@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpSession;
 
 import app.dao.AttendanceDAO;
 import app.dao.PtoDAO;
+import app.dao.WorkSettingsDAO;
 import app.dto.Attendance;
 
 @WebServlet("/attendance")
@@ -56,7 +57,6 @@ public class AttendanceServlet extends HttpServlet {
     String action = req.getParameter("action");
     String menu   = req.getParameter("menu");
 
-    // CSVエクスポート（管理者のみ）
     if ("export".equals(action) && isAdmin(req)) {
       exportCsv(req, resp);
       return;
@@ -91,8 +91,9 @@ public class AttendanceServlet extends HttpServlet {
           int year  = Integer.parseInt(ys);
           int month = Integer.parseInt(ms);
 
-          var summary = dao.monthlyUserSummary(summaryUserId, year, month);
-
+          var rules   = new WorkSettingsDAO().get();              
+          var summary = dao.monthlyUserSummary(summaryUserId, year, month, rules);
+          int dailyMin = new app.dao.UserSettingsDAO().getDailyContractMin(summaryUserId);
           var weekdays = dao.attendedWeekdays(summaryUserId, year, month);
           LocalDate start = LocalDate.of(year, month, 1);
           LocalDate end   = start.plusMonths(1).minusDays(1);
@@ -101,7 +102,7 @@ public class AttendanceServlet extends HttpServlet {
 
           PtoDAO pto = new PtoDAO();
           int taken   = pto.countTakenDays(summaryUserId, year);
-          int granted = 10; // 仮の付与日数
+          int granted = 10;
           int remain  = Math.max(0, granted - taken);
 
           var ptoList = pto.listByMonth(summaryUserId, year, month);
@@ -118,6 +119,7 @@ public class AttendanceServlet extends HttpServlet {
           req.setAttribute("absentDays",absentDays);
           req.setAttribute("ptoTaken",  taken);
           req.setAttribute("ptoRemain", remain);
+          req.setAttribute("dailyContractReadable", hhmm(dailyMin));
         }
 
         req.getRequestDispatcher("/jsp/admin_menu.jsp").forward(req, resp);
@@ -127,12 +129,10 @@ public class AttendanceServlet extends HttpServlet {
         List<Attendance> list = dao.findByUser(uid, from, to);
         req.setAttribute("records", list);
 
-        // 実感用の現在勤務/休憩情報
         boolean onBreak = dao.isOnBreak(uid);
         int liveBreakMin = dao.currentBreakMinutesLive(uid);
         java.time.LocalDateTime openAt = dao.openCheckInAt(uid);
 
-        // 表示用にフォーマットした文字列も渡す（ELの安定動作のため）
         String openStr = (openAt == null) ? null
             : openAt.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
 
@@ -157,27 +157,60 @@ public class AttendanceServlet extends HttpServlet {
 
     try {
       if ("checkin".equals(action)) {
-    	  dao.checkIn(uid, Timestamp.valueOf(LocalDateTime.now()));
+        dao.checkIn(uid, Timestamp.valueOf(LocalDateTime.now()));
       } else if ("checkout".equals(action)) {
         dao.checkOut(uid, Timestamp.valueOf(LocalDateTime.now()));
       } else if ("breakStart".equals(action)) {
         dao.breakStart(uid, Timestamp.valueOf(LocalDateTime.now()));
       } else if ("breakEnd".equals(action)) {
         dao.breakEnd(uid, Timestamp.valueOf(LocalDateTime.now()));
+
+      } else if ("saveWorkRules".equals(action) && isAdmin(req)) {
+    	  // 深夜時間帯
+    	  String ns = req.getParameter("nightStart"); // 例 "22:00"
+    	  String ne = req.getParameter("nightEnd");   // 例 "05:00"
+    	  var nsTime = java.time.LocalTime.parse(ns);
+    	  var neTime = java.time.LocalTime.parse(ne);
+
+    	  // 残業上限（時間 → 分）
+    	  String otCapHoursStr = req.getParameter("otCapHours"); // 例 "45"
+    	  Integer monthlyOtCapMin = null;
+    	  if (otCapHoursStr != null && !otCapHoursStr.isBlank()) {
+    	    try {
+    	      int hours = Integer.parseInt(otCapHoursStr.trim());
+    	      if (hours >= 0) monthlyOtCapMin = hours * 60;  // 分に換算
+    	    } catch (NumberFormatException ignore) { }
+    	  }
+
+    	  // DAOへ保存
+    	  new WorkSettingsDAO().save(nsTime, neTime, monthlyOtCapMin);
+    	  resp.sendRedirect(req.getContextPath()+"/attendance?menu=admin");
+    	  return;
+
       } else if ("manualInsert".equals(action) && isAdmin(req)) {
         int userId = Integer.parseInt(req.getParameter("userId"));
         Timestamp ci = Timestamp.valueOf(req.getParameter("checkIn").replace("T"," ") + ":00");
         String coStr = req.getParameter("checkOut");
         Timestamp co = (coStr==null || coStr.isBlank()) ? null
             : Timestamp.valueOf(coStr.replace("T"," ") + ":00");
-        dao.manualInsert(userId, ci, co);
+        String bmStr = req.getParameter("breakMinutes");
+        int breakMinutes = 0;
+        try {
+          if (bmStr != null && !bmStr.isBlank()) breakMinutes = Math.max(0, Integer.parseInt(bmStr));
+        } catch (NumberFormatException ignore) { breakMinutes = 0; }
+        dao.manualInsert(userId, ci, co,breakMinutes);
       } else if ("manualUpdate".equals(action) && isAdmin(req)) {
         int id = Integer.parseInt(req.getParameter("id"));
         Timestamp ci = Timestamp.valueOf(req.getParameter("checkIn").replace("T"," ") + ":00");
         String coStr = req.getParameter("checkOut");
         Timestamp co = (coStr==null || coStr.isBlank()) ? null
             : Timestamp.valueOf(coStr.replace("T"," ") + ":00");
-        dao.manualUpdate(id, ci, co);
+        String bmStr = req.getParameter("breakMinutes");
+        Integer breakMinutes = null;
+        try {
+          if (bmStr != null && !bmStr.isBlank()) breakMinutes = Math.max(0, Integer.parseInt(bmStr));
+        } catch (NumberFormatException ignore) { }
+        dao.manualUpdate(id, ci, co, breakMinutes);
       } else if ("manualDelete".equals(action) && isAdmin(req)) {
         int id = Integer.parseInt(req.getParameter("id"));
         dao.manualDelete(id);
@@ -186,7 +219,7 @@ public class AttendanceServlet extends HttpServlet {
       throw new ServletException(e);
     }
 
-    resp.sendRedirect(req.getContextPath()+"/attendance?menu=employee");
+    resp.sendRedirect(req.getContextPath()+"/attendance?menu=admin");
   }
 
   private void exportCsv(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
@@ -216,3 +249,6 @@ public class AttendanceServlet extends HttpServlet {
     }
   }
 }
+
+
+

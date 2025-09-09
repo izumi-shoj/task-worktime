@@ -22,7 +22,7 @@ public class UserDAO {
     }
   }
 
-  // 授業用：平文比較（提出後はハッシュ化へ置換可能）
+  // 授業用
   public boolean verifyPassword(String username, String rawPassword) throws SQLException {
     User u = findByUsername(username);
     if (u==null || !u.isEnabled()) return false;
@@ -101,7 +101,7 @@ public class UserDAO {
     }
   }
 
-  // ★将来差し替えポイント（BCrypt等）
+  // 差し替えするかも
   public String hashPassword(String raw) {
     return raw == null ? "" : raw;
   }

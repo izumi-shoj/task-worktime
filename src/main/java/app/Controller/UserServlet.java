@@ -26,13 +26,35 @@ public class UserServlet extends HttpServlet {
   @Override
   protected void doGet(HttpServletRequest req, HttpServletResponse resp)
       throws ServletException, IOException {
-    // 権限チェック
     if (!isAdmin(req)) {
       resp.sendRedirect(req.getContextPath() + "/login");
       return;
     }
     try {
       List<User> users = new UserDAO().getAllUsers();
+      var attDao = new app.dao.AttendanceDAO();
+      var ptoDao = new app.dao.PtoDAO();
+      var today = java.time.LocalDate.now();
+      var statusMap = new java.util.HashMap<Integer, String>();
+
+      for (User u : users) {
+        String status = null;
+
+        String pto = ptoDao.ptoStatusForDate(u.getId(), today);
+        if (pto != null) {
+          status = pto;
+        } else {
+          var live = attDao.getLiveStatus(u.getId());
+          switch (live) {
+            case ON_BREAK -> status = "休憩中";
+            case WORKING  -> status = "勤務中";
+            case OFF	  -> status = "退勤";
+            default       -> status = "-";
+          }
+        }
+        statusMap.put(u.getId(), status);
+      }
+      req.setAttribute("statusMap", statusMap);
       req.setAttribute("users", users);
       req.getRequestDispatcher("/jsp/user_management.jsp").forward(req, resp);
     } catch (SQLException e) {

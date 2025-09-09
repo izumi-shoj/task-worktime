@@ -15,29 +15,19 @@ import java.util.Set;
 
 import app.dto.Attendance;
 import app.util.WorkCalc;
+import app.util.WorkRules;
 
-/**
- * 勤怠DAO
- * - 出勤/退勤
- * - 休憩（開始/終了 + 累計分）
- * - 個人/全体検索（期間フィルタ）
- * - 手動 追加/更新/削除（管理者）
- * - 月次集計（実働/残業/休日/深夜, 出勤日カウント, 休憩合計）
- */
+
 public class AttendanceDAO {
 
-  /* =========================
-     出勤・退勤・休憩
-     ========================= */
 
-  /** 出勤（未退勤レコードがある場合は新規作成しない） */
   public void checkIn(int userId, Timestamp now) throws SQLException {
     try (Connection con = DB.get()) {
       try (PreparedStatement findOpen = con.prepareStatement(
           "SELECT id FROM attendance WHERE user_id=? AND check_out IS NULL")) {
         findOpen.setInt(1, userId);
         try (ResultSet rs = findOpen.executeQuery()) {
-          if (rs.next()) return; // 未退勤があるのでスキップ
+          if (rs.next()) return; 
         }
       }
       try (PreparedStatement ins = con.prepareStatement(
@@ -49,31 +39,26 @@ public class AttendanceDAO {
     }
   }
 
-  /** 退勤（最新の未退勤レコードに対して退勤時刻をセット） */
   public void checkOut(int userId, Timestamp now) throws SQLException {
     try (Connection con = DB.get();
          PreparedStatement upd = con.prepareStatement(
              "UPDATE attendance SET check_out=? " +
              "WHERE id = (SELECT id FROM attendance " +
-             "           WHERE user_id=? AND check_out IS NULL " +
-             "           ORDER BY check_in DESC LIMIT 1)")) {
+             "WHERE user_id=? AND check_out IS NULL " +
+             "ORDER BY check_in DESC LIMIT 1)")) {
       upd.setTimestamp(1, now);
       upd.setInt(2, userId);
       upd.executeUpdate();
     }
   }
 
-  /** 休憩開始：未退勤の最新勤務で、現在休憩中でないときだけ開始 */
   public void breakStart(int userId, Timestamp now) throws SQLException {
     String sql = """
       UPDATE attendance
       SET break_start = ?
-      WHERE id = (
-        SELECT id FROM attendance
+      WHERE id = ( SELECT id FROM attendance
         WHERE user_id=? AND check_out IS NULL AND break_start IS NULL
-        ORDER BY check_in DESC LIMIT 1
-      )
-    """;
+        ORDER BY check_in DESC LIMIT 1 ) """;
     try (var con = DB.get(); var ps = con.prepareStatement(sql)) {
       ps.setTimestamp(1, now);
       ps.setInt(2, userId);
@@ -81,17 +66,14 @@ public class AttendanceDAO {
     }
   }
 
-  /** 休憩終了：経過分を break_minutes に加算し、break_start を NULL に戻す */
   public void breakEnd(int userId, Timestamp now) throws SQLException {
     try (var con = DB.get()) {
       con.setAutoCommit(false);
       try {
         String sel = """
-          SELECT id, break_start, COALESCE(break_minutes,0) AS bm
-          FROM attendance
+          SELECT id, break_start, COALESCE(break_minutes,0) AS bm FROM attendance
           WHERE user_id=? AND check_out IS NULL AND break_start IS NOT NULL
-          ORDER BY check_in DESC LIMIT 1
-        """;
+          ORDER BY check_in DESC LIMIT 1 """;
         Integer id = null; Timestamp bs = null; int bm = 0;
 
         try (var ps = con.prepareStatement(sel)) {
@@ -124,7 +106,6 @@ public class AttendanceDAO {
     }
   }
 
-  /** 休憩分を手動加算（管理者向けの補助） */
   public void addBreakMinutes(int id, int minutes) throws SQLException {
     String sql = "UPDATE attendance SET break_minutes = break_minutes + ? WHERE id=?";
     try (Connection con = DB.get(); PreparedStatement ps = con.prepareStatement(sql)) {
@@ -136,11 +117,6 @@ public class AttendanceDAO {
   
   
 
-  /* =========================
-     検索（一覧）
-     ========================= */
-
-  /** 個人の履歴（期間絞り込み） */
   public List<Attendance> findByUser(int userId, LocalDate from, LocalDate to) throws SQLException {
     String sql = "SELECT id, user_id, check_in, check_out, break_minutes FROM attendance WHERE user_id=? ";
     if (from != null) sql += "AND check_in >= ? ";
@@ -161,7 +137,6 @@ public class AttendanceDAO {
     }
   }
 
-  /** 全体（期間絞り込み） */
   public List<Attendance> findAll(LocalDate from, LocalDate to) throws SQLException {
     String sql = "SELECT id, user_id, check_in, check_out, break_minutes FROM attendance WHERE 1=1 ";
     if (from != null) sql += "AND check_in >= ? ";
@@ -181,11 +156,7 @@ public class AttendanceDAO {
     }
   }
 
-  /* =========================
-     集計（分/秒など）
-     ========================= */
 
-  /** 月次：実働合計（秒）= (退勤-出勤) - 休憩 */
   public long sumWorkSecondsByMonth(int userId, int year, int month) throws SQLException {
     String sql =
       "SELECT COALESCE(SUM( " +
@@ -204,7 +175,6 @@ public class AttendanceDAO {
     }
   }
 
-  /** 月次：休憩合計（分） */
   public int sumBreakMinutesByMonth(int userId, int year, int month) throws SQLException {
     String sql =
       "SELECT COALESCE(SUM(break_minutes),0) AS bm " +
@@ -220,7 +190,6 @@ public class AttendanceDAO {
     }
   }
 
-  /** 月次：出勤日数（check_in の distinct（日付）） */
   public int countWorkDaysByMonth(int userId, int year, int month) throws SQLException {
     String sql =
       "SELECT COUNT(DISTINCT DATE(check_in)) AS days " +
@@ -237,8 +206,11 @@ public class AttendanceDAO {
     }
   }
 
-  /** 月次：実働/残業/休日/深夜（分単位）の算出（WorkCalc で按分） */
   public WorkCalc.Result monthlyUserSummary(int userId, int year, int month) throws SQLException {
+    return monthlyUserSummary(userId, year, month, WorkRules.defaults()); // ★ 追加：新オーバーロードへ委譲
+  }
+
+  public WorkCalc.Result monthlyUserSummary(int userId, int year, int month, WorkRules rules) throws SQLException {
     LocalDate start = LocalDate.of(year, month, 1);
     LocalDate end   = start.plusMonths(1).minusDays(1);
 
@@ -260,7 +232,8 @@ public class AttendanceDAO {
           var r = WorkCalc.compute(
               ci==null?null:ci.toLocalDateTime(),
               co==null?null:co.toLocalDateTime(),
-              bm
+              bm,
+              rules 
           );
           work  += r.workMinutes();
           over  += r.overMinutes();
@@ -272,7 +245,6 @@ public class AttendanceDAO {
     return new WorkCalc.Result(work, over, holi, night);
   }
 
-  /** 月内の平日出勤日（祝日を除外） */
   public Set<LocalDate> attendedWeekdays(int userId, int year, int month) throws SQLException {
     LocalDate start = LocalDate.of(year, month, 1);
     LocalDate end   = start.plusMonths(1).minusDays(1);
@@ -294,33 +266,34 @@ public class AttendanceDAO {
     return set;
   }
 
-  /* =========================
-     手動（管理者）
-     ========================= */
+  public void manualInsert(int userId, Timestamp checkIn, Timestamp checkOut, int breakMinutes) throws SQLException {
+	  String sql = "INSERT INTO attendance (user_id, check_in, check_out, break_minutes, break_start) VALUES (?,?,?,?,NULL)";
+	  try (Connection con = DB.get(); PreparedStatement ps = con.prepareStatement(sql)) {
+	    ps.setInt(1, userId);
+	    ps.setTimestamp(2, checkIn);
+	    if (checkOut != null) ps.setTimestamp(3, checkOut); else ps.setNull(3, Types.TIMESTAMP);
+	    ps.setInt(4, Math.max(0, breakMinutes));
+	    ps.executeUpdate();
+	  }
+	}
 
-  public void manualInsert(int userId, Timestamp checkIn, Timestamp checkOut) throws SQLException {
-    try (Connection con = DB.get();
-         PreparedStatement ps = con.prepareStatement(
-             "INSERT INTO attendance (user_id, check_in, check_out) VALUES (?,?,?)")) {
-      ps.setInt(1, userId);
-      ps.setTimestamp(2, checkIn);
-      if (checkOut != null) ps.setTimestamp(3, checkOut); else ps.setNull(3, Types.TIMESTAMP);
-      ps.executeUpdate();
-    }
-  }
+  public void manualUpdate(int id, Timestamp checkIn, Timestamp checkOut, Integer breakMinutes) throws SQLException {
+	  StringBuilder sb = new StringBuilder("UPDATE attendance SET check_in=?, check_out=?");
+	  if (breakMinutes != null) {
+	    sb.append(", break_minutes=? , break_start=NULL");
+	  }
+	  sb.append(" WHERE id=?");
 
-  public void manualUpdate(int id, Timestamp checkIn, Timestamp checkOut) throws SQLException {
-    try (Connection con = DB.get();
-         PreparedStatement ps = con.prepareStatement(
-             "UPDATE attendance SET check_in=?, check_out=? WHERE id=?")) {
-      ps.setTimestamp(1, checkIn);
-      if (checkOut != null) ps.setTimestamp(2, checkOut); else ps.setNull(2, Types.TIMESTAMP);
-      ps.setInt(3, id);
-      ps.executeUpdate();
-    }
-  }
+	  try (Connection con = DB.get(); PreparedStatement ps = con.prepareStatement(sb.toString())) {
+	    int i=1;
+	    ps.setTimestamp(i++, checkIn);
+	    if (checkOut != null) ps.setTimestamp(i++, checkOut); else ps.setNull(i++, Types.TIMESTAMP);
+	    if (breakMinutes != null) ps.setInt(i++, Math.max(0, breakMinutes));
+	    ps.setInt(i, id);
+	    ps.executeUpdate();
+	  }
+	}
 
-  /** 手動削除 */
   public void manualDelete(int id) throws SQLException {
     try (Connection con = DB.get();
          PreparedStatement ps = con.prepareStatement("DELETE FROM attendance WHERE id=?")) {
@@ -329,9 +302,6 @@ public class AttendanceDAO {
     }
   }
 
-  /* =========================
-     マッピング
-     ========================= */
 
   private Attendance map(ResultSet rs) throws SQLException {
     Timestamp ci = rs.getTimestamp("check_in");
@@ -349,11 +319,9 @@ public class AttendanceDAO {
   
   public boolean isOnBreak(int userId) throws SQLException {
 	  String sql = """
-	    SELECT break_start
-	    FROM attendance
+	    SELECT break_start FROM attendance
 	    WHERE user_id=? AND check_out IS NULL
-	    ORDER BY check_in DESC LIMIT 1
-	  """;
+	    ORDER BY check_in DESC LIMIT 1 """;
 	  try (var con = DB.get(); var ps = con.prepareStatement(sql)) {
 	    ps.setInt(1, userId);
 	    try (var rs = ps.executeQuery()) {
@@ -368,15 +336,14 @@ public class AttendanceDAO {
 	    SELECT break_start, COALESCE(break_minutes,0) AS bm
 	    FROM attendance
 	    WHERE user_id=? AND check_out IS NULL
-	    ORDER BY check_in DESC LIMIT 1
-	  """;
+	    ORDER BY check_in DESC LIMIT 1 """;
 	  try (var con = DB.get(); var ps = con.prepareStatement(sql)) {
 	    ps.setInt(1, userId);
 	    try (var rs = ps.executeQuery()) {
-	      if (!rs.next()) return 0; // 開いてる勤務がない
+	      if (!rs.next()) return 0;
 	      int base = rs.getInt("bm");
 	      java.sql.Timestamp bs = rs.getTimestamp("break_start");
-	      if (bs == null) return base; // 休憩に入ってない→累計そのまま
+	      if (bs == null) return base; 
 	      long addMin = Math.max(0, (System.currentTimeMillis() - bs.getTime()) / (1000 * 60));
 	      return base + (int)addMin;
 	    }
@@ -387,14 +354,30 @@ public class AttendanceDAO {
 	    SELECT check_in
 	    FROM attendance
 	    WHERE user_id=? AND check_out IS NULL
-	    ORDER BY check_in DESC LIMIT 1
-	  """;
+	    ORDER BY check_in DESC LIMIT 1 """;
 	  try (var con = DB.get(); var ps = con.prepareStatement(sql)) {
 	    ps.setInt(1, userId);
 	    try (var rs = ps.executeQuery()) {
-	      if (!rs.next()) return null; // 開いてる勤務がない
+	      if (!rs.next()) return null; 
 	      java.sql.Timestamp ci = rs.getTimestamp("check_in");
 	      return ci==null ? null : ci.toLocalDateTime();
+	    }
+	  }
+	}
+	
+	public enum LiveStatus { OFF, WORKING, ON_BREAK }
+
+	public LiveStatus getLiveStatus(int userId) throws SQLException {
+	  String sql = """
+	    SELECT break_start FROM attendance
+	    WHERE user_id=? AND check_out IS NULL
+	    ORDER BY check_in DESC LIMIT 1""";
+	  try (var con = DB.get(); var ps = con.prepareStatement(sql)) {
+	    ps.setInt(1, userId);
+	    try (var rs = ps.executeQuery()) {
+	      if (!rs.next()) return LiveStatus.OFF;             
+	      java.sql.Timestamp bs = rs.getTimestamp("break_start");
+	      return (bs != null) ? LiveStatus.ON_BREAK : LiveStatus.WORKING;
 	    }
 	  }
 	}

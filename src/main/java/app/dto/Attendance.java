@@ -17,7 +17,7 @@ public class Attendance {
     this.breakMinutes = breakMinutes;
   }
 
-  // getter / setter も忘れずに追加
+  
   public int getId() { return id; }
   public int getUserId() { return userId; }
   public LocalDateTime getCheckIn() { return checkIn; }

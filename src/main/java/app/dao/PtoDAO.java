@@ -13,7 +13,6 @@ import app.dto.Pto;
 
 public class PtoDAO {
 
-  /* ===== 作成/更新/削除 ===== */
 
   public void addPto(int userId, LocalDate date, double hours, String type, boolean approved) throws SQLException {
     String sql = "INSERT INTO pto (user_id, pto_date, hours, type, approved) VALUES (?,?,?,?,?)";
@@ -48,9 +47,7 @@ public class PtoDAO {
     }
   }
 
-  /* ===== 参照 ===== */
 
-  /** 指定ユーザーの「年」単位の取得日数（hours を 8時間=1日 換算。approved=true のみ） */
   public int countTakenDays(int userId, int year) throws SQLException {
     LocalDate start = LocalDate.of(year, 1, 1);
     LocalDate end   = start.plusYears(1);
@@ -75,7 +72,6 @@ public class PtoDAO {
     }
   }
 
-  /** 指定ユーザーの「月」明細（approved=true のみ。管理画面表示用） */
   public List<Pto> listByMonth(int userId, int year, int month) throws SQLException {
     LocalDate start = LocalDate.of(year, month, 1);
     LocalDate end   = start.plusMonths(1);
@@ -100,7 +96,6 @@ public class PtoDAO {
     }
   }
 
-  /* ===== 内部ヘルパー ===== */
 
   private Pto map(ResultSet rs) throws SQLException {
     return new Pto(
@@ -112,4 +107,26 @@ public class PtoDAO {
       rs.getBoolean("approved")
     );
   }
+  
+public String ptoStatusForDate(int userId, java.time.LocalDate date) throws SQLException {
+ String sql = """
+   SELECT hours
+   FROM pto
+   WHERE user_id=? AND approved=true AND pto_date=?
+   ORDER BY hours DESC
+   LIMIT 1
+ """;
+ try (var con = DB.get(); var ps = con.prepareStatement(sql)) {
+   ps.setInt(1, userId);
+   ps.setDate(2, java.sql.Date.valueOf(date));
+   try (var rs = ps.executeQuery()) {
+     if (!rs.next()) return null;
+     double h = rs.getBigDecimal("hours").doubleValue();
+     if (h >= 7.99) return "有給(1日)";
+     if (h >= 3.99) return "有給(半日)";
+     return "有給";
+   }
+ }
+}
+
 }

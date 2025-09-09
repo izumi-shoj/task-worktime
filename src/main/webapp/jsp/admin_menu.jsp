@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%
   java.time.format.DateTimeFormatter f =
     java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -12,12 +13,12 @@
       <div class="logo">A</div>
       <div>
         <div style="font-size:1.2rem;">Attendance Admin</div>
-        <div style="color:#667085;font-size:.9rem;">勤怠管理（管理者）</div>
+        <div style="color:#667085;font-size:.9rem;">全体管理</div>
       </div>
     </div>
     <div class="flex gap-8">
       <a class="btn text-white" style="background-color: #bbaadd; border-color: #aa99cc;" href="${pageContext.request.contextPath}/me">プロフィール</a>
-      <a class="btn btn-primary btn-square" href="${pageContext.request.contextPath}/users">ユーザー管理</a>
+      <a class="btn btn-primary btn-square" href="${pageContext.request.contextPath}/users">社員情報管理</a>
       <a class="btn btn-secondary" href="${pageContext.request.contextPath}/attendance?menu=employee">出退勤</a>
       <a class="btn btn-danger btn-sm btn-icon" href="${pageContext.request.contextPath}/logout">🚪 ログアウト</a>
     </div>
@@ -173,8 +174,9 @@
     <input type="hidden" name="action" value="manualInsert">
     <div class="form-row">
       <div class="field"><label>user_id</label><input type="number" name="userId" required></div>
-      <div class="field"><label>check_in</label><input type="datetime-local" name="checkIn" required></div>
-      <div class="field"><label>check_out</label><input type="datetime-local" name="checkOut"></div>
+      <div class="field"><label>出勤</label><input type="datetime-local" name="checkIn" required></div>
+      <div class="field"><label>退勤</label><input type="datetime-local" name="checkOut"></div>
+      <div class="field"><label>休憩（分）</label><input type="number" name="breakMinutes" min="0" value="0"></div>      
       <div class="field" style="align-self:flex-end;"><button class="btn btn-success">追加</button></div>
     </div>
   </form>
@@ -185,6 +187,7 @@
       <div class="field"><label>id</label><input type="number" name="id" required></div>
       <div class="field"><label>check_in</label><input type="datetime-local" name="checkIn" required></div>
       <div class="field"><label>check_out</label><input type="datetime-local" name="checkOut"></div>
+      <div class="field"><label>休憩（分）</label><input type="number" name="breakMinutes" min="0" placeholder="未指定は変更しない"></div>
       <div class="field" style="align-self:flex-end;"><button class="btn btn-primary">更新</button></div>
     </div>
   </form>
@@ -198,8 +201,8 @@
       </div>
     </div>
   </form>
-
-  <!-- PTO 登録フォーム -->
+  
+     <h3 class="mt-24">有給登録</h3>
   <form method="post" action="${pageContext.request.contextPath}/pto" class="card mb-16">
     <input type="hidden" name="action" value="add">
     <div class="form-row">
@@ -234,10 +237,34 @@
       </div>
     </div>
   </form>
+  
+  
+	<h3 class="mt-24">就業ルール</h3>
+	<form method="post" action="${pageContext.request.contextPath}/attendance" class="card mb-16">
+	  <input type="hidden" name="action" value="saveWorkRules">
+	  <div class="form-row">
+	    <div class="field">
+	      <label>深夜開始</label>
+	      <input type="time" name="nightStart" value="22:00" required>
+	    </div>
+	    <div class="field">
+	      <label>深夜終了（翌日）</label>
+	      <input type="time" name="nightEnd" value="05:00" required>
+	    </div>
+	    <div class="field">
+	      <label>月残業上限（時間）</label>
+	      <input type="number" name="otCapHours" min="0" value="45">
+	    </div>
+	    <div class="field" style="align-self:flex-end;">
+	      <button class="btn btn-primary">保存</button>
+	    </div>
+	  </div>
+	</form>
+
 
 </div>
 
-<!-- ▼ 行の「上位5件のみ/すべて表示」トグル用スクリプト -->
+<!-- ▼ 行の「上位5件のみ/すべて表示」トグル用スクリプト  AI作-->
 <script>
 (() => {
   const tbody   = document.getElementById('adminTbody');
@@ -273,7 +300,7 @@
     (btn.dataset.state === 'collapsed') ? expand() : collapse();
   });
 
-  // 初期は「上位5件のみ」
+  // 初期は上位5件のみ
   collapse();
 })();
 </script>

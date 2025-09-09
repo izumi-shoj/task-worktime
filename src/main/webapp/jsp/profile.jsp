@@ -1,8 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %> 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 
 <div class="container">
-
   <div class="header">
     <div class="app-title">
       <div class="logo">A</div>
@@ -13,7 +13,7 @@
     </div>
     <div class="flex gap-8">
       <a class="btn btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">勤怠管理</a>
-      <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">管理者</a>
+      <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">全体管理</a>
       <a class="btn btn-danger btn-sm" href="${pageContext.request.contextPath}/logout">ログアウト</a>
     </div>
   </div>
@@ -52,12 +52,25 @@
   <div class="card" style="display:grid;grid-template-columns: repeat(3,1fr);gap:10px;max-width:900px;">
     <div class="stat"><div class="stat-label">総勤務時間</div><div class="stat-value">${workReadable}</div></div>
     <div class="stat"><div class="stat-label">総休憩時間</div><div class="stat-value">${breakReadable}</div></div>
-    <div class="stat"><div class="stat-label">残業時間</div><div class="stat-value">${overReadable}</div></div>
+
+    <div class="stat">
+      <div class="stat-label">残業（上限カウント対象）</div>
+      <div class="stat-value">${usedForCapReadable}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">残り残業可能時間</div>
+      <div class="stat-value">
+        <c:choose>
+          <c:when test="${not empty otRemainReadable}">${otRemainReadable}</c:when>
+          <c:otherwise>—</c:otherwise>
+        </c:choose>
+      </div>
+    </div>
+
     <div class="stat"><div class="stat-label">休日労働</div><div class="stat-value">${holidayReadable}</div></div>
     <div class="stat"><div class="stat-label">深夜労働</div><div class="stat-value">${nightReadable}</div></div>
     <div class="stat"><div class="stat-label">有給（取得/残）</div>
       <div class="stat-value">${ptoTaken}日 / ${ptoRemain}日</div>
     </div>
   </div>
-
 </div>
