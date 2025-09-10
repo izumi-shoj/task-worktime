@@ -15,7 +15,7 @@
     <div class="app-title">
       <div class="logo">U</div>
       <div>
-        <div style="font-size:1.2rem;">User Management</div>
+        <div style="font-size:1.2rem;">情報管理</div>
         <div style="color:#667085;font-size:.9rem;">社員情報管理</div>
       </div>
     </div>

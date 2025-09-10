@@ -12,7 +12,7 @@
     <div class="app-title">
       <div class="logo">A</div>
       <div>
-        <div style="font-size:1.2rem;">Attendance Admin</div>
+        <div style="font-size:1.2rem;">管理者メニュー</div>
         <div style="color:#667085;font-size:.9rem;">全体管理</div>
       </div>
     </div>
@@ -83,6 +83,8 @@
       </tbody>
     </table>
   </div>
+  
+  
 
   <h3 class="mt-24">月次集計</h3>
   <form method="get" action="${pageContext.request.contextPath}/attendance" class="card mb-16">

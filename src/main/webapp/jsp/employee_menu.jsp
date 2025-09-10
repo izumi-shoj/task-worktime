@@ -9,7 +9,7 @@
     <div class="app-title">
       <div class="logo">A</div>
       <div>
-        <div style="font-size:1.2rem;">Attendance</div>
+        <div style="font-size:1.2rem;">打刻フォーム</div>
         <div style="color:#667085;font-size:.9rem;">勤怠管理（個人）</div>
       </div>
     </div>

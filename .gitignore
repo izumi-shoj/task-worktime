@@ -1,1 +1,14 @@
-/build/
+# Eclipse
+.project
+.classpath
+.settings/
+# Build outputs
+target/
+build/
+bin/
+# OS / IDE
+.DS_Store
+*.log
+# Gradle/Maven
+.gradle/
+.mvn/wrapper/maven-wrapper.jar

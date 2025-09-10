@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %> 
+<%@ taglib prefix="c"  uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 
 <div class="container">
@@ -7,7 +8,7 @@
     <div class="app-title">
       <div class="logo">A</div>
       <div>
-        <div style="font-size:1.2rem;">Employee Profile</div>
+        <div style="font-size:1.2rem;">社員情報</div>
         <div style="color:#667085;font-size:.9rem;">プロフィール</div>
       </div>
     </div>
