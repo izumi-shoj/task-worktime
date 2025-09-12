@@ -105,7 +105,6 @@ public class UserServlet extends HttpServlet {
         dao.toggleUserEnabled(id, enable);
       }
 
-      // 終わったら一覧へ
       resp.sendRedirect(req.getContextPath() + "/users");
     } catch (SQLException e) {
       throw new ServletException(e);

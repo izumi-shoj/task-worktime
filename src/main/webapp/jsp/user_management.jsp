@@ -20,7 +20,7 @@
       </div>
     </div>
     <div class="flex gap-8">
-      <a class="btn btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">勤怠管理</a>
+      <a class="btn btn-secondary" href="${pageContext.request.contextPath}/attendance?menu=employee">出退勤</a>
       <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">全体管理</a>
       <a class="btn btn-danger btn-sm" href="${pageContext.request.contextPath}/logout">ログアウト</a>
     </div>
@@ -91,12 +91,12 @@
         <button class="btn btn-sm"><c:choose><c:when test="${u.enabled}">無効化</c:when><c:otherwise>有効化</c:otherwise></c:choose></button>
       </form>
 
-      <form method="post" action="${pageContext.request.contextPath}/users" style="display:inline;"
+     <%--  <form method="post" action="${pageContext.request.contextPath}/users" style="display:inline;"
             onsubmit="return confirm('削除しますか？');">
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" value="${u.id}">
         <button class="btn btn-danger btn-sm">削除</button>
-      </form>
+      </form> --%>
 
       <form method="post" action="${pageContext.request.contextPath}/users" style="display:inline;"
             onsubmit="return confirm('このユーザーのパスワードをリセットします。よろしいですか？');">

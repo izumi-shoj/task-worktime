@@ -20,7 +20,7 @@
       <a class="btn text-white" style="background-color: #bbaadd; border-color: #aa99cc;" href="${pageContext.request.contextPath}/me">プロフィール</a>
       <a class="btn btn-primary btn-square" href="${pageContext.request.contextPath}/users">社員情報管理</a>
       <a class="btn btn-secondary" href="${pageContext.request.contextPath}/attendance?menu=employee">出退勤</a>
-      <a class="btn btn-danger btn-sm btn-icon" href="${pageContext.request.contextPath}/logout">🚪 ログアウト</a>
+      <a class="btn btn-danger btn-sm btn-icon" href="${pageContext.request.contextPath}/logout">ログアウト</a>
     </div>
   </div>
 

@@ -13,7 +13,7 @@
       </div>
     </div>
     <div class="flex gap-8">
-      <a class="btn btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">勤怠管理</a>
+      <a class="btn btn-secondary" href="${pageContext.request.contextPath}/attendance?menu=employee">出退勤</a>
       <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">全体管理</a>
       <a class="btn btn-danger btn-sm" href="${pageContext.request.contextPath}/logout">ログアウト</a>
     </div>

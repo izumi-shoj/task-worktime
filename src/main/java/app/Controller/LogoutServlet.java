@@ -18,7 +18,6 @@ public class LogoutServlet extends HttpServlet {
       throws ServletException, IOException {
     HttpSession s = req.getSession(false);
     if (s != null) s.invalidate();
-    // ログイン画面へリダイレクト
     resp.sendRedirect(req.getContextPath() + "/login");
   }
 }
