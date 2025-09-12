@@ -178,7 +178,7 @@ public class AttendanceServlet extends HttpServlet {
     	  if (otCapHoursStr != null && !otCapHoursStr.isBlank()) {
     	    try {
     	      int hours = Integer.parseInt(otCapHoursStr.trim());
-    	      if (hours >= 0) monthlyOtCapMin = hours * 60;  // 分に換算
+    	      if (hours >= 0) monthlyOtCapMin = hours * 60;  // 分換算
     	    } catch (NumberFormatException ignore) { }
     	  }
 

@@ -12,7 +12,7 @@
     <div class="app-title">
       <div class="logo">A</div>
       <div>
-        <div style="font-size:1.2rem;">Attendance Admin</div>
+        <div style="font-size:1.2rem;">管理者メニュー</div>
         <div style="color:#667085;font-size:.9rem;">全体管理</div>
       </div>
     </div>
@@ -20,7 +20,7 @@
       <a class="btn text-white" style="background-color: #bbaadd; border-color: #aa99cc;" href="${pageContext.request.contextPath}/me">プロフィール</a>
       <a class="btn btn-primary btn-square" href="${pageContext.request.contextPath}/users">社員情報管理</a>
       <a class="btn btn-secondary" href="${pageContext.request.contextPath}/attendance?menu=employee">出退勤</a>
-      <a class="btn btn-danger btn-sm btn-icon" href="${pageContext.request.contextPath}/logout">🚪 ログアウト</a>
+      <a class="btn btn-danger btn-sm btn-icon" href="${pageContext.request.contextPath}/logout">ログアウト</a>
     </div>
   </div>
 
@@ -83,6 +83,8 @@
       </tbody>
     </table>
   </div>
+  
+  
 
   <h3 class="mt-24">月次集計</h3>
   <form method="get" action="${pageContext.request.contextPath}/attendance" class="card mb-16">

@@ -15,12 +15,12 @@
     <div class="app-title">
       <div class="logo">U</div>
       <div>
-        <div style="font-size:1.2rem;">User Management</div>
+        <div style="font-size:1.2rem;">情報管理</div>
         <div style="color:#667085;font-size:.9rem;">社員情報管理</div>
       </div>
     </div>
     <div class="flex gap-8">
-      <a class="btn btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">勤怠管理</a>
+      <a class="btn btn-secondary" href="${pageContext.request.contextPath}/attendance?menu=employee">出退勤</a>
       <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/attendance?menu=admin">全体管理</a>
       <a class="btn btn-danger btn-sm" href="${pageContext.request.contextPath}/logout">ログアウト</a>
     </div>
@@ -80,7 +80,7 @@
     <!-- 操作 -->
     <td style="display:flex; gap:8px; flex-wrap:wrap;">
       <a class="btn btn-success-outline btn-sm"
-         href="${pageContext.request.contextPath}/user-settings?userId=${u.id}">勤務条件</a>
+         href="${pageContext.request.contextPath}/user-settings?userId=${u.id}">勤務時間</a>
       <a class="btn btn-outline btn-sm"
          href="${pageContext.request.contextPath}/profile?userId=${u.id}">詳細情報</a>
 
@@ -91,12 +91,12 @@
         <button class="btn btn-sm"><c:choose><c:when test="${u.enabled}">無効化</c:when><c:otherwise>有効化</c:otherwise></c:choose></button>
       </form>
 
-      <form method="post" action="${pageContext.request.contextPath}/users" style="display:inline;"
+     <%--  <form method="post" action="${pageContext.request.contextPath}/users" style="display:inline;"
             onsubmit="return confirm('削除しますか？');">
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" value="${u.id}">
         <button class="btn btn-danger btn-sm">削除</button>
-      </form>
+      </form> --%>
 
       <form method="post" action="${pageContext.request.contextPath}/users" style="display:inline;"
             onsubmit="return confirm('このユーザーのパスワードをリセットします。よろしいですか？');">

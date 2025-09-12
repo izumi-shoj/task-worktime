@@ -35,8 +35,8 @@ public class PtoServlet extends HttpServlet {
       if ("add".equals(action)) {
         int userId = Integer.parseInt(req.getParameter("userId"));
         LocalDate date = LocalDate.parse(req.getParameter("ptoDate"));
-        double hours = Double.parseDouble(req.getParameter("hours")); // 8 or 4.0 など
-        String type = req.getParameter("type"); // "paid" / "sick" ...
+        double hours = Double.parseDouble(req.getParameter("hours"));
+        String type = req.getParameter("type");
         boolean approved = "on".equals(req.getParameter("approved"));
         dao.addPto(userId, date, hours, type, approved);
 
@@ -54,7 +54,6 @@ public class PtoServlet extends HttpServlet {
         dao.updatePto(id, userId, date, hours, type, approved);
       }
 
-      // 結果は管理者メニューへ戻す（必要なら from/to/summaryUserId など引き継いでもOK）
       resp.sendRedirect(req.getContextPath() + "/attendance?menu=admin");
     } catch (SQLException e) {
       throw new ServletException(e);
