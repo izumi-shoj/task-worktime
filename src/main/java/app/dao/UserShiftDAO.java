@@ -72,13 +72,34 @@ public java.util.List<UserShiftRow> listByUserMonth(int userId, int year, int mo
 	
 	//追記：一覧用の最小DTO（内部クラス or 別ファイルでもOK）
 	public static class UserShiftRow {
-	 public final int id, userId;
-	 public final java.time.LocalDate shiftDate;
-	 public final String kind;
-	 public final java.time.LocalTime start, end;
-	 public UserShiftRow(int id, int userId, java.time.LocalDate d, String k,
-	                     java.time.LocalTime s, java.time.LocalTime e){
-	   this.id=id; this.userId=userId; this.shiftDate=d; this.kind=k; this.start=s; this.end=e;
-	 }
-	}
+		  public final int id, userId;
+		  public final java.time.LocalDate shiftDate;
+		  public final String kind;
+		  public final java.time.LocalTime start, end;
+
+		  public UserShiftRow(int id, int userId, java.time.LocalDate d, String k,
+		                      java.time.LocalTime s, java.time.LocalTime e){
+		    this.id = id;
+		    this.userId = userId;
+		    this.shiftDate = d;
+		    this.kind = k;
+		    this.start = s;
+		    this.end = e;
+		  }
+
+		  // --- EL(JSP)用にプロパティゲッターを用意 ---
+		  public int getId() { return id; }
+		  public int getUserId() { return userId; }
+
+		  // メイン名
+		  public java.time.LocalDate getShiftDate() { return shiftDate; }
+		  public String getKind() { return kind; }
+		  public java.time.LocalTime getStart() { return start; }
+		  public java.time.LocalTime getEnd() { return end; }
+
+		  // 橋渡し名（JSPで ${s.date}, ${s.startTime}, ${s.endTime} と書いてもOKにする）
+		  public java.time.LocalDate getDate() { return shiftDate; }
+		  public java.time.LocalTime getStartTime() { return start; }
+		  public java.time.LocalTime getEndTime() { return end; }
+		}
 }

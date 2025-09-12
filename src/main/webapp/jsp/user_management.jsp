@@ -80,7 +80,7 @@
     <!-- 操作 -->
     <td style="display:flex; gap:8px; flex-wrap:wrap;">
       <a class="btn btn-success-outline btn-sm"
-         href="${pageContext.request.contextPath}/user-settings?userId=${u.id}">勤務条件</a>
+         href="${pageContext.request.contextPath}/user-settings?userId=${u.id}">勤務時間</a>
       <a class="btn btn-outline btn-sm"
          href="${pageContext.request.contextPath}/profile?userId=${u.id}">詳細情報</a>
 

@@ -15,7 +15,7 @@
       <div class="logo">S</div>
       <div>
         <div style="font-size:1.2rem;">User Settings</div>
-        <div style="color:#667085;font-size:.9rem;">勤務条件（個人設定）</div>
+        <div style="color:#667085;font-size:.9rem;">勤務時間</div>
       </div>
     </div>
     <div class="flex gap-8">
@@ -131,7 +131,7 @@
       <tbody>
         <c:forEach var="s" items="${shiftList}">
           <tr>
-            <td>${s.shiftDate}</td>
+            <td>${s.date}</td>
             <td>
               <c:choose>
                 <c:when test="${s.kind == 'day'}">日勤</c:when>
